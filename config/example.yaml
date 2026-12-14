@@ -1,0 +1,5 @@
+# UDS 服务号映射（节选）
+services:
+  0x10: SessionControl
+  0x27: SecurityAccess
+  0x2E: WriteDataByIdentifier
