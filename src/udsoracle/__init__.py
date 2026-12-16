@@ -113,13 +113,13 @@ def infer(frames: list[Frame]) -> TraceResult:
     pending_seed: int | None = None
     for fr in frames:
         svc = fr.service
-        if svc == 0x10 and fr.data:
+        if svc == 0x10 and len(fr.data) >= 2:
             sub = fr.data[1] & 0x7F
             session = sub if sub in SESSIONS else session
             out.events.append(Event(fr, "session_change",
                                     f"-> {SESSIONS.get(session, f'0x{session:02X}')}"))
         elif svc == 0x27 and fr.data:
-            sub = fr.data[1]
+            sub = fr.data[1] if len(fr.data) >= 2 else 0
             if sub % 2 == 1:  # requestSeed
                 pending_seed = sub
                 out.events.append(Event(fr, "seed", f"requestSeed level 0x{sub:02X}"))
@@ -141,11 +141,11 @@ def infer(frames: list[Frame]) -> TraceResult:
                     "write attempted in default session with no security access",
                     fr.data.hex().upper()))
         elif svc == 0x2F and fr.data:
-            out.events.append(Event(fr, "write", "WriteDataByIdentifier"))
+            out.events.append(Event(fr, "input_output_control", "InputOutputControlByIdentifier"))
             if sec_level == 0:
                 out.findings.append(Finding(
-                    "UO001", "critical", fr.line,
-                    "write attempted with no security access",
+                    "UO007", "medium", fr.line,
+                    "InputOutputControl attempted without security access",
                     fr.data.hex().upper()))
         elif svc == 0x14 and sec_level == 0:
             out.findings.append(Finding(
