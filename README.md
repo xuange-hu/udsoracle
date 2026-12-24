@@ -12,10 +12,28 @@ UDS 攻击链依赖会话/安全等级顺序，人工逐帧读 trace 极慢；�
 
 ```bash
 cd udsoracle
+python -m pip install "udsoracle @ git+https://github.com/xuange-hu/udsoracle@v1"
 python -m udsoracle demo --dir demo-out --format json
 ```
 
-真实输出要点：11 帧回放：10 03→扩展会话，27 01/02→解锁 level 2；default 会话下 2E 写入被判 UO001 critical
+第一条命令输出：
+
+```text
+udsoracle report
+  frames parsed       : 12
+  final session       : default
+  final security lvl  : 0
+  state events        : 6
+  findings            : 1
+  [session_change] L1 SessionControl -> extended (security reset)  raw=1003
+  [seed          ] L3 SecurityAccess requestSeed level 0x01  raw=2701
+  [key           ] L5 SecurityAccess sendKey -> unlocked 0x02  raw=270212345678
+  [write         ] L7 WriteDataByIdentifier WriteDataByIdentifier  raw=2EF1900102
+  [session_change] L9 SessionControl -> default (security reset)  raw=1001
+  [write         ] L11 WriteDataByIdentifier WriteDataByIdentifier  raw=2EF190DEAD
+  [critical] UO001 L11 write attempted in default session with no security access  raw=2EF190DEAD
+  note: state machine inferred from observed frames only; unobserved branches are unknown
+```
 
 不传 `--format` 默认 text；传 `--format json` 得到结构化结果，两种格式**共用同一 Report**，结论一致。
 `--fail-on` 可设门禁（默认 none，不拦截）；有发现时按严重级返回 exit 1。

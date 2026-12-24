@@ -74,4 +74,13 @@ def test_cli_demo_formats(tmp_path):
     assert t.returncode == j.returncode == 0
     payload = json.loads(j.stdout)
     assert payload["frames_parsed"] >= 8
-    assert payload["final_security_level"] == 2
+    # ISO 14229: switching back to the default session locks security again,
+    # so the trailing WriteDataByIdentifier must be flagged as UO001.
+    assert payload["final_security_level"] == 0
+    assert any(f["rule"] == "UO001" and f["severity"] == "critical" for f in payload["findings"])
+
+def test_session_change_resets_security_level():
+    trace = "0|TX|10 03\n0|TX|27 01\n0|TX|27 02 11\n0|TX|10 01\n0|TX|2E F1 90 01\n"
+    res = infer(parse_trace(trace))
+    assert res.final_security_level == 0
+    assert any(f.rule == "UO001" for f in res.findings)

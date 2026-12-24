@@ -116,8 +116,11 @@ def infer(frames: list[Frame]) -> TraceResult:
         if svc == 0x10 and len(fr.data) >= 2:
             sub = fr.data[1] & 0x7F
             session = sub if sub in SESSIONS else session
+            # ISO 14229: a session transition resets the security level to locked.
+            sec_level = 0
+            pending_seed = None
             out.events.append(Event(fr, "session_change",
-                                    f"-> {SESSIONS.get(session, f'0x{session:02X}')}"))
+                                    f"-> {SESSIONS.get(session, f'0x{session:02X}')} (security reset)"))
         elif svc == 0x27 and fr.data:
             sub = fr.data[1] if len(fr.data) >= 2 else 0
             if sub % 2 == 1:  # requestSeed

@@ -15,6 +15,7 @@ keywords = ["security", "audit", "zero-dependency"]
 udsoracle = "udsoracle.__main__:main"
 
 [project.optional-dependencies]
+dev = ["pytest>=8"]
 test = ["pytest>=7"]
 
 [tool.setuptools.packages.find]
