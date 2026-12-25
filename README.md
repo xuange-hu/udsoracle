@@ -1,5 +1,8 @@
 # udsoracle
 
+
+[![ci](https://github.com/xuange-hu/udsoracle/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xuange-hu/udsoracle/actions/workflows/ci.yml) [![v1](https://img.shields.io/badge/tag-v1-blue)](https://github.com/xuange-hu/udsoracle/releases/tag/v1)
+
 > **汽车安全 / UDS 诊断** · 零依赖 · 证据式输出 · 两种格式同一结论
 
 ## 定位（一句话）
